@@ -1,0 +1,49 @@
+# Apple IIc 8-inch LCD Display: HDMI-Friendly Edition
+
+![Clear PETG build with the generic 8 inch IPS kit](images/clear-build.jpg)
+
+A community remix of **arjen cnx's** 3D-printed 8 inch LCD display for the Apple IIc.
+
+- **Original design:** arjen cnx, [Printables model 1464216](https://www.printables.com/model/1464216), released as CC0 (public domain)
+- **HDMI-Friendly modifications and build guide:** Jon Milano
+
+Every part of the enclosure is arjen's work. This edition changes the cable routing so a video cable with a full-size plug, such as HDMI, can leave the back of the display and run down the middle of the base under a flush cover. arjen's original files are included unchanged so you can mix and match.
+
+**Start with the build guide:** [Apple_IIc_LCD_HDMI_Friendly_Build_Guide.pdf](Apple_IIc_LCD_HDMI_Friendly_Build_Guide.pdf)
+
+## What changed
+
+| Part | File | Change |
+|---|---|---|
+| Display base | `display-base-cable-channel-rev-57.stl` | 24 mm center cable runway with an arched top and grooved walls. Original keyhole, underside cable canal and USB-C board cavity removed. |
+| Runway cover (new) | `cable-runway-cover-rev-57.stl` | Slide-in locking cover, sits flush with the base. |
+| Back lid | `back-lid-cable-arch-rev-45.stl` | 24 x 12 mm cable arch on the hinge edge. |
+| Tensioner knob | `tensioner-knob-m4-rev-42.stl` | Bored for an M4 socket head screw. Print 2. |
+| Spacer frame (optional) | `back-lid-spacer-6mm.stl` | 6.35 mm (1/4 in) frame to clear tall connectors. |
+| Side panels (optional) | `base-side-panel-left/right-extended-rev-42.stl` | Deeper back wall, for use with the spacer. |
+
+![Display base before and after](images/base-before-after.png)
+
+![Runway cover](images/runway-cover.png)
+
+## Folders
+
+- `modified-by-Jon-Milano/` : the seven modified or new parts
+- `original-by-arjen-cnx/` : arjen's nine original STLs, unchanged. The bezel always comes from here. `cable-hook`, `usb-c-dual-holder` and `base-cover` belong to arjen's original base and are not used with the modified base.
+
+## Before you build
+
+- **Suggested display:** a generic 8 inch 4:3 IPS kit (1024 x 768) with an HDMI / VGA / 2AV driver board, 12 V DC. arjen's Eyoyo S801H also works: desolder its tall connectors, or use the spacer and extended side panels.
+- **Check your driver board's input voltage before powering it.** Many USB-C PD chargers do not offer 12 V and fall back to 9 V. See the voltage callouts in the guide.
+- **Use a slim HDMI cable,** 5 mm thick or less. That is the depth under the flush cover.
+- **The runway cover had not been test printed when this was published.** Print the cover and the bottom 20 mm of the base first to check the fit.
+
+## License
+
+Jon Milano's modified STL files and the build guide are released under [CC0 1.0](LICENSE) (public domain), the same terms as arjen's original design. Use them, change them and share them freely.
+
+The guide is set in Print Char 21 and PR Number 3 by Kreative Korporation, embedded under their free use license. The fonts themselves are not covered by CC0.
+
+## Credits
+
+Thank you, arjen, for a great design and for giving it away.

@@ -16,7 +16,8 @@ Every part of the enclosure is arjen's work. This edition changes the cable rout
 | Part | File | Change |
 |---|---|---|
 | Display base | `display-base-cable-channel-rev-57.stl` | 24 mm center cable runway with an arched top and grooved walls. Original keyhole, underside cable canal and USB-C board cavity removed. |
-| Runway cover (new) | `cable-runway-cover-rev-57.stl` | Slide-in locking cover, sits flush with the base. |
+| Runway cover (new) | `cable-runway-cover-rev-59.stl` | Slide-in cover, sits flush with the base. Pockets inside its rails take the floor's snap tabs. Replaces the rev 57 cover. |
+| Runway floor (new) | `cable-runway-floor-rev-59.stl` | Snap-in floor, flush with the underside of the base, so cables are enclosed on all four sides. |
 | Back lid | `back-lid-cable-arch-rev-45.stl` | 24 x 12 mm cable arch on the hinge edge. |
 | Tensioner knob | `tensioner-knob-m4-rev-42.stl` | Bored for an M4 socket head screw. Print 2. |
 | Spacer frame (optional) | `back-lid-spacer-6mm.stl` | 6.35 mm (1/4 in) frame to clear tall connectors. |
@@ -26,17 +27,27 @@ Every part of the enclosure is arjen's work. This edition changes the cable rout
 
 ![Runway cover](images/runway-cover.png)
 
+## Runway update: rev 59
+
+The runway cover and floor are now rev 59. The display base is unchanged at rev 57, so there is nothing to reprint there.
+
+- Print `display-base-cable-channel-rev-57.stl`, `cable-runway-cover-rev-59.stl` and `cable-runway-floor-rev-59.stl` together.
+- Assembly: slide the cover in from the bottom edge, flip the base over, lay the cables in, then press the floor straight down until its tabs snap into the cover. A finger notch at the bottom end of the floor lets you pry it back off.
+- Both parts are 86.8 mm long and stop 1/4 inch short of the bottom edge of the base.
+- The cover holds by light friction in the wall grooves.
+- The build guide PDF still describes the earlier rev 57 cover and has no floor step. Follow this section for the runway parts.
+
 ## Folders
 
-- `modified-by-Jon-Milano/` : the seven modified or new parts
+- `modified-by-Jon-Milano/` : the eight modified or new parts
 - `original-by-arjen-cnx/` : arjen's nine original STLs, unchanged. The bezel always comes from here. `cable-hook`, `usb-c-dual-holder` and `base-cover` belong to arjen's original base and are not used with the modified base.
 
 ## Before you build
 
 - **Suggested display:** a generic 8 inch 4:3 IPS kit (1024 x 768) with an HDMI / VGA / 2AV driver board, 12 V DC. arjen's Eyoyo S801H also works: desolder its tall connectors, or use the spacer and extended side panels.
 - **Check your driver board's input voltage before powering it.** Many USB-C PD chargers do not offer 12 V and fall back to 9 V. See the voltage callouts in the guide.
-- **Use a slim HDMI cable,** 5 mm thick or less. That is the depth under the flush cover.
-- **The runway cover had not been test printed when this was published.** Print the cover and the bottom 20 mm of the base first to check the fit.
+- **Use a slim HDMI cable,** 4 mm thick or less. With the floor fitted, cable space is about 18 mm wide by 4.2 mm deep.
+- **Check the runway fit before a full print.** Print the cover, the floor and the bottom 20 mm of the base first.
 
 ## License
 

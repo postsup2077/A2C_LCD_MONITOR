@@ -1,0 +1,110 @@
+partdown 2
+part "Display base, raised hinge, screwed runway" {
+  material "PLA"
+  color "#d9d3c1"
+  made by print(walls: 3, infill: 20)
+  or made by print, material "PETG"
+
+  // why: the housing is 8 deeper than stock, so the hinge rises 8 and the lid clears the plate when the screen folds flat, as it does on the stock build.
+  param hinge_rise: length = 8 in 0..12 "Hinge raised above stock"
+  // why: -31.02 and 10.97 are the stock hinge line, measured on the stock base.
+  let axis_y = -31.02
+  let axis_z = 10.97 + hinge_rise
+  // why: the stock knuckle is 10, line to line with the bezel's corners. 9.8 leaves them 0.2 to turn in.
+  let knuckle_r = 9.8
+  // The barrel is 9.5, so the lip under it keeps the stock 0.5 gap.
+  let trough_r = 10
+  // The knuckles run from 71 out to the 99.3 side faces.
+  let knuckle_in = 71
+  let knuckle_long = 28.3
+
+  // The cable runway. The cables lie in a channel with a floor that is part of this plate, under a cover that slides in from the back edge and is held by two screws.
+  param runway_w: length = 19 in 18..20 "Cable runway width"
+  param runway_depth: length = 4.2 in 4..4.4 "Cable runway depth"
+  // why: the floor is part of the plate, so it can't pop out as the snapped floor did, and it ties the plate's two halves together so the cover's rails can't spread. 0.6 leaves 1.2 for the cover's skin over a 4.2 deep runway in a 6 mm plate.
+  param runway_floor: length = 0.6 in 0.4..1 "Floor under the cables"
+  // The cover's rails rest on this ledge, under lips that lean in at 45 degrees.
+  param runway_ledge: length = 3.4 in 3..4 "Height of the ledge under the cover's rails"
+  param runway_lip: length = 13 in 12.5..14 "Half width of the cover opening at the top"
+  // why: the stock cover and floor stopped a quarter inch short of the back edge, at 72.15, so the cables can turn down behind the computer. The runway still ends there.
+  param runway_back: length = 72 "Where the runway ends, from the base's middle"
+  // why: -14.6 is where the stock cover's front end sat. Ahead of it the stock opening is kept, for the cables coming down from the lid.
+  let runway_front = -14.6
+  // why: the floor, the ledge and this upright strip at the top of each lip are all whole 0.2 layers.
+  param runway_land: length = 0.6 in 0.4..1 "Upright strip at the top of each lip"
+  let runway_ledge_half = runway_lip + (6 - runway_land - runway_ledge)
+  // The screws that hold the cover run forward from a notch in the back edge.
+  param runway_screw_x: length = 19.5 in 18.5..20.5 "Runway cover screws, from the middle"
+  param runway_notch: length = 24.3 "Half width of the notch for the cover's screw bars"
+
+  // His cable-channel base, rev 57: front toward -Y, plate on z = 0, width along X.
+  body = import("stock_base.stl", origin: place(origin: [0, 0, 0], z: [0, 1, 0], x: [0, 0, -1]))
+
+  // The stock knuckles come off above the plate.
+  sketch clear_plan on xy(22) {
+    right_block = rect(30, 20.5, center: [knuckle_in + 15, -31.25])
+    both_blocks = right_block + mirror(right_block, across: y)
+  }
+  old_knuckles = cut(clear_plan, depth: 16)
+
+  // Taller knuckles that carry the hinge line at its new height.
+  sketch knuckle_plan on yz(knuckle_in) {
+    pillar = slot(from: [axis_y, knuckle_r], to: [axis_y, axis_z], width: 2 * knuckle_r)
+  }
+  right_knuckle = extrude(knuckle_plan, knuckle_long)
+  sketch knuckle_plan_left on yz(-knuckle_in - knuckle_long) {
+    pillar = slot(from: [axis_y, knuckle_r], to: [axis_y, axis_z], width: 2 * knuckle_r)
+  }
+  left_knuckle = extrude(knuckle_plan_left, knuckle_long)
+
+  // A front lip under the barrel, so the raised hinge leaves no open slit at the front. It stops ahead of the cable runway and of anything that swings down behind the hinge.
+  sketch lip_plan on yz(-knuckle_in) {
+    lip = rect(14.5, axis_z - 4.97 - 0.5, center: [-33.75, (axis_z - 4.97 + 0.5) / 2]) - circle(r: trough_r, center: [axis_y, axis_z])
+  }
+  front_lip = extrude(lip_plan, 2 * knuckle_in)
+
+  // The 4 mm hinge screw bore, right through both knuckles.
+  sketch bore_plan on yz { bore = circle(d: 4, center: [axis_y, axis_z]) }
+  hinge_bore = cut(bore_plan)
+  // The stock 9 mm pockets at the outer ends, 5.5 deep.
+  sketch pocket_plan_right on yz(knuckle_in + knuckle_long) { pocket = circle(d: 9, center: [axis_y, axis_z]) }
+  right_pocket = cut(pocket_plan_right, depth: 5.5)
+  sketch pocket_plan_left on yz(-knuckle_in - knuckle_long + 5.5) { pocket = circle(d: 9, center: [axis_y, axis_z]) }
+  left_pocket = cut(pocket_plan_left, depth: 5.5)
+
+  // The stock runway slot, with its grooved walls, is filled in from the cover's front end to where the runway ends.
+  sketch runway_fill_plan on xy {
+    block = rect(2 * runway_ledge_half + 4, runway_back - runway_front, center: [0, (runway_back + runway_front) / 2])
+  }
+  runway_fill = extrude(runway_fill_plan, 6)
+  // The new runway: a channel for the cables over the floor, and above it the cover's seat, with a ledge and a lip leaning in on each side.
+  sketch runway_section on xz(-runway_front) {
+    void = polygon([
+      [-runway_w / 2, runway_floor], [runway_w / 2, runway_floor], [runway_w / 2, runway_ledge],
+      [runway_ledge_half, runway_ledge], [runway_lip, 6 - runway_land], [runway_lip, 7],
+      [-runway_lip, 7], [-runway_lip, 6 - runway_land], [-runway_ledge_half, runway_ledge], [-runway_w / 2, runway_ledge]])
+  }
+  runway = cut(runway_section, depth: runway_back - runway_front + 8)
+  // The same floor under the stock opening at the front, where the cables come down from the lid.
+  sketch front_floor_plan on xy { patch = rect(25, 11, center: [0, runway_front - 5.4]) }
+  front_floor = extrude(front_floor_plan, runway_floor)
+  // A notch in the back edge: the cables drop through its middle, and the cover's two screw bars seat against its front wall, with the screw heads inside the plate's outline.
+  sketch notch_plan on xy(7) { notch = rect(2 * runway_notch, 10, center: [0, runway_back + 5]) }
+  back_notch = cut(notch_plan)
+  // why: an M3 x 8 screw is longer than the plate is thick, so the two screws lie flat and run forward from the notch. 2.8 lets an M3 cut its own thread: 3 of the screw is in the cover's bar and 5 in here.
+  frame runway_tap_right = place(origin: [runway_screw_x, runway_back, 3], z: [0, 1, 0], x: [1, 0, 0])
+  frame runway_tap_left = place(origin: [-runway_screw_x, runway_back, 3], z: [0, 1, 0], x: [1, 0, 0])
+  runway_pilot_right = hole(runway_tap_right, at: [0, 0], d: 2.8, depth: 7)
+  runway_pilot_left = hole(runway_tap_left, at: [0, 0], d: 2.8, depth: 7)
+
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // The hinge line. The screen tilts back about -X.
+  frame hinge = place(origin: [0, axis_y, axis_z], z: [-1, 0, 0], x: [0, 0, 1])
+  frame mount = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // The right panel is the left one mirrored, so its seat is mirrored too.
+  frame mount_right = place(origin: [0, 0, 0], z: [0, 0, 1], x: [-1, 0, 0])
+  frame washer_right = place(origin: [knuckle_in, axis_y, axis_z], z: [-1, 0, 0], x: [0, 0, 1])
+  frame washer_left = place(origin: [-knuckle_in, axis_y, axis_z], z: [1, 0, 0], x: [0, 0, 1])
+  // Prints flat, plate down.
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

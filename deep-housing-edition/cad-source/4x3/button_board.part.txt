@@ -1,0 +1,36 @@
+partdown 2
+part "Button board" {
+  bought
+  designation "Five-key button board with IR receiver, from the 8 inch 16:9 kit"
+  mass 8 g
+  color "#1f7a3d"
+
+  // rough: his calipers read 5.33 over the board and a switch, and 1.94 for the board, which leaves 3.4. The jaws may have sat on solder joints, and a common 6 mm switch stands 4.3, so this is not settled.
+  param plunger_top: length = 3.4 in 3..5 "Plunger top above the board"
+  param board_thick: length = 1.94 "Board thickness"
+
+  // why: the switch centers come from his caliper gaps between switch bodies, counted from POWER. The row is 4.9 from the board's near edge.
+  let keys = [[0, 0], [0, 18], [0, 30.9], [0, 46.7], [0, 64.9]]
+  // rough: the two mounting holes were placed from a photo, by the switch legs beside them, and were not measured. They look in line with the switches and about 3.9 across, also from the photo.
+  param hole_low: length = 9.3 in 8..10.5 "Lower mounting hole, above POWER"
+  param hole_high: length = 55.3 in 54..56.5 "Upper mounting hole, above POWER"
+  param hole_d: length = 3.9 in 3..4.2 "Mounting hole size"
+  let holes = [[0, hole_low], [0, hole_high]]
+
+  // The board, switch face on y = 0 and toward +Y. POWER is at the origin, SOURCE toward +Z, the cable socket toward +X.
+  sketch board_plan on xz { outline = rect(16.31, 75.6, center: [3.255, 32.6]) - repeat(circle(d: hole_d), at: holes) }
+  board = extrude(board_plan, board_thick)
+  // The plunger stands 0.8 above its switch body.
+  sketch body_plan on xz(0.8 - plunger_top) { bodies = repeat(rect(6.2, 6.2), at: keys) }
+  bodies = extrude(body_plan, plunger_top - 0.8)
+  color bodies "#b8b8b8"
+  sketch plunger_plan on xz(-plunger_top) { plungers = repeat(circle(d: 3.6), at: keys) }
+  plungers = extrude(plunger_plan, plunger_top)
+  color plungers "#222222"
+  // rough: the side-entry cable socket, as a block. Its height was not measured.
+  sketch socket_plan on xz(-4.8) { socket = rect(7.4, 17.4, center: [7.7, 46.2]) }
+  socket = extrude(socket_plan, 4.8)
+  color socket "#eeeeea"
+
+  frame face = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,104 @@
+partdown 2
+part "Back lid, four M3 screws, tabs for the kit's buttons" {
+  material "PLA"
+  color "#d9d3c1"
+  made by print(walls: 2, infill: 15)
+  or made by print, material "PETG"
+
+  use bezel = part("bezel.part")
+  use buttons = part("button_board.part")
+
+  // why: 3.4 clears an M3 screw. All four corners are the same.
+  param screw_d: length = 3.4 in 3..4 "Screw holes"
+  param pocket_gap: length = 0.6 in 0.3..1 "Room round each post"
+  // why: the standoffs hold the button board's switch face this far under the lid.
+  param standoff: length = 6 in 5..10 "Button board standoff height"
+  // rough: the plunger height is not settled. His calipers suggest 3.4 above the board, and a common 6 mm switch stands 4.3. At 1.2 a peg rests 0.5 above a 4.3 plunger and 1.4 above a 3.4 one, so no switch is held down either way. Lengthen the pegs once the height is measured from the board face.
+  param peg_len: length = 1.2 in 0.5..4 "Peg length under each tab"
+  // why: wider than the 3.6 plunger, so a peg still covers it if a switch sits half a millimetre off.
+  param peg_d: length = 4.6 in 3..6 "Peg diameter"
+  // why: smaller than the stock 12 mm pads, so the two standoffs fit between them.
+  param pad_d: length = 8.6 in 7..9 "Push pad diameter"
+  // why: the stems are thinned on the inside so a tab bends the extra way down to its switch with a light press. The outside face is unchanged.
+  param stem_thick: length = 1.8 in 1.2..2.3 "Tab stem thickness"
+  // why: 6 leaves 0.8 of plate between each standoff and the nearest tab's slit, and a 1.7 wall round the screw.
+  param standoff_d: length = 6 in 5..6.4 "Button board standoff diameter"
+
+  // The lid sits 5.1 below the bezel's own middle, so its holes do too.
+  let top_z = bezel.post_top_z - 5.1
+  let low_z = bezel.post_low_z - 5.1
+  let spots = [[bezel.post_x, top_z], [bezel.post_x, low_z]]
+  let pocket_d = bezel.post_d + 2 * pocket_gap
+
+  // The stock lid with the cable arch, stood upright: inside face on y = 0, lip toward -Y, top toward +Z.
+  body = import("stock_lid.step", origin: place(origin: [0, 0, 0], z: [-1, 0, 0], x: [0, 0, 1]))
+
+  // The stock lower screw rings and their small holes go: those screws have moved.
+  sketch old_ring_plan on xz(2) {
+    // Kept clear of the 1 wide lip at 96.5, so no sliver of it is left standing.
+    right_ring = circle(d: 4.4, center: [95, -58.9]) & rect(4.4, 4.4, center: [94.3, -58.9])
+    both_rings = right_ring + mirror(right_ring, across: y)
+  }
+  old_rings = cut(old_ring_plan, depth: 2)
+  sketch old_hole_plan on xz(-2.5) {
+    right_plug = circle(d: 3.4, center: [95, -58.9])
+    both_plugs = right_plug + mirror(right_plug, across: y)
+  }
+  old_holes = extrude(old_hole_plan, 2.5)
+
+  // Room in the lip for each post, so the post top comes right up under the 2.5 plate.
+  sketch pocket_plan on xz(2.7) {
+    right_pockets = repeat(circle(d: pocket_d) + rect(2.9, pocket_d - 1, center: [2.85, 0]), at: spots)
+    // The upper posts also join the top wall, so their pockets run up through the top lip.
+    top_pocket = rect(pocket_d - 1, 3.2, center: [bezel.post_x, top_z + 3])
+    all_pockets = right_pockets + top_pocket + mirror(right_pockets + top_pocket, across: y)
+  }
+  post_pockets = cut(pocket_plan, depth: 2.7)
+
+  // Four matching screw holes.
+  sketch screw_plan on xz {
+    right_screws = repeat(circle(d: screw_d), at: spots)
+    all_screws = right_screws + mirror(right_screws, across: y)
+  }
+  screw_holes = cut(screw_plan)
+
+  // The tabs keep the stock column, 17.5 in from the lid's edge, centered where the stock row was. POWER is lowest and SOURCE highest.
+  let tab_x = -82.5
+  let power_z = -57.35
+  let tab_spots = [[tab_x, power_z], [tab_x, power_z + 18], [tab_x, power_z + 30.9], [tab_x, power_z + 46.7], [tab_x, power_z + 64.9]]
+  let post_spots = [[tab_x, power_z + buttons.hole_low], [tab_x, power_z + buttons.hole_high]]
+
+  // The stock tabs are closed up, and the stock pins for the other maker's board come off.
+  sketch old_tab_plan on xz(-2.5) { patch = rect(33.5, 85.1, center: [-73.25, -24.95]) }
+  old_tabs = extrude(old_tab_plan, 2.5)
+  sketch old_pin_plan on xz(2.7) { pins = repeat(rect(7, 8), at: [[tab_x, -51], [tab_x, -16.2]]) + rect(12, 12, center: [tab_x, 20.8]) }
+  old_pins = cut(old_pin_plan, depth: 2.7)
+
+  // Five push tabs in the stock keyhole style, one over each switch: a round pad on a 6 wide stem, freed by a 0.5 slit.
+  sketch tab_plan on xz {
+    slits = repeat(circle(d: pad_d + 1) + rect(25, 7, center: [12.5, 0]) - circle(d: pad_d) - rect(25.5, 6, center: [12.75, 0]), at: tab_spots)
+  }
+  push_tabs = cut(tab_plan)
+  // Each stem is thinned from the inside, from just past its pad to just past its root.
+  sketch stem_plan on xz { reliefs = repeat(rect(21, 7, center: [15.5, 0], corner: 1), at: tab_spots) }
+  thin_stems = cut(stem_plan, depth: 2.5 - stem_thick)
+  // A peg under each pad, to reach the switch plunger.
+  sketch peg_plan on xz { pegs = repeat(circle(d: peg_d), at: tab_spots) }
+  pegs = extrude(peg_plan, peg_len)
+
+  // Two standoffs under the board's mounting holes, for M3 x 8 screws driven straight into the plastic.
+  sketch post_plan on xz { posts = repeat(circle(d: standoff_d), at: post_spots) }
+  standoffs = extrude(post_plan, standoff)
+  sketch pilot_plan on xz(standoff) { pilots = repeat(circle(d: 2.6), at: post_spots) }
+  pilot_holes = cut(pilot_plan, depth: standoff + 1.3)
+
+  // rough: an opening for the IR receiver, which hangs off the SOURCE end on its leads. Its place was read off a photo, so it is 8 wide. The status LED gets no hole: it sits under the POWER tab's slit.
+  sketch ir_plan on xz { window = circle(d: 8, center: [tab_x + 9.2, power_z + 75.1]) }
+  ir_window = cut(ir_plan)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // Where the button board's switch face sits, POWER switch at the origin.
+  frame button_seat = place(origin: [tab_x, -standoff, power_z], z: [0, 0, 1], x: [1, 0, 0])
+  // Prints with the outside face on the bed.
+  frame print_bed = place(origin: [0, 2.5, 0], z: [0, 1, 0], x: [1, 0, 0])
+}

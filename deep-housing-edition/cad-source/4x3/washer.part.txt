@@ -1,0 +1,12 @@
+partdown 2
+part "Hinge washer" {
+  bought
+  designation "Nylon washer, 20 mm outside, M4 hole, 1 mm thick"
+  material "PA12"
+  color "#f2f2ee"
+
+  sketch plan on xy { ring = circle(d: 19.6) - circle(d: 4.3) }
+  disc = extrude(plan, 1)
+
+  frame face = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

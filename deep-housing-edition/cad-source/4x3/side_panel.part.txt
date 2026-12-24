@@ -1,0 +1,37 @@
+partdown 2
+part "Base side panel, raised hinge" {
+  material "PLA"
+  color "#d9d3c1"
+  made by print(walls: 2, infill: 15)
+  or made by print, material "PETG"
+
+  use base = part("base.part")
+
+  let axis_y = -31.02
+  let axis_z = 10.97 + base.hinge_rise
+  // why: 9.8 matches the base's knuckles, which leave the bezel's corners 0.2 to turn in.
+  let ear_r = 9.8
+  // The panel wall is 1.7 thick, from the base's side face at -99.3 out to -101.
+  let wall_out = -101
+
+  // The stock left panel, in the base's own axes: inner face on x = -99.3, rail down to z = -4, fin outward at the back.
+  body = import("stock_side_left.step", origin: place(origin: [-6, -99.3, -39], z: [-1, 0, 0], x: [0, -1, 0]))
+
+  // The stock hinge ear comes off above the strip.
+  sketch clear_plan on xy(32) { old_ear = rect(30, 21, center: [-110, -31]) }
+  ear_off = cut(clear_plan, depth: 26)
+
+  // A taller ear with the screw slot at the new hinge height. Its top is trimmed 0.2 under the knuckle's, as on the stock panel.
+  sketch ear_plan on yz(wall_out) {
+    shape = slot(from: [axis_y, ear_r], to: [axis_y, axis_z], width: 2 * ear_r)
+    trimmed = shape & rect(2 * ear_r + 2, axis_z + ear_r - 0.2, center: [axis_y, (axis_z + ear_r - 0.2) / 2])
+    ear = trimmed - slot(from: [axis_y, axis_z], to: [axis_y, axis_z + 2 * ear_r], width: 4)
+  }
+  tall_ear = extrude(ear_plan, 1.7)
+
+  frame mount = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // Where the knob sits, on the ear's outside face.
+  frame knob_seat = place(origin: [wall_out, axis_y, axis_z], z: [-1, 0, 0], x: [0, 1, 0])
+  // Prints with the inner face on the bed.
+  frame print_bed = place(origin: [-99.3, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+}

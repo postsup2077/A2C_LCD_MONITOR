@@ -1,0 +1,41 @@
+partdown 2
+part "8 inch 16:9 LCD panel" {
+  bought
+  designation "8 inch 16:9 TFT panel, 800 x 480, 50 pin TTL flex, AT080TN64 class"
+  mass 240 g
+  color "#c9ccd1"
+
+  // why: caliper readings on the metal frame were 192.6 to 192.8 long and 116.78 short, and 6.42 thick. The width is the top of that range so the pocket can't come out tight.
+  param width: length = 192.8 "Panel width"
+  param height: length = 116.78 "Panel height"
+  param thick: length = 6.42 "Panel thickness"
+  // rough: the picture size and the frame widths are the AT080TN64 class datasheet values, not measured on this panel.
+  param active_w: length = 176.64 "Picture width"
+  param active_h: length = 99.36 "Picture height"
+  param frame_top: length = 4.82 "Metal frame, top edge"
+  param frame_flex: length = 8.68 "Metal frame, flex cable edge"
+  param frame_side: length = 6.35 "Metal frame, each side"
+
+  let view_h = height - frame_top - frame_flex
+  let view_w = width - 2 * frame_side
+  // How far the picture starts above the flex cable edge.
+  let active_bottom = frame_flex + (view_h - active_h) / 2
+
+  // The module, front glass on y = 0, flex cable edge on z = 0.
+  sketch outline_plan on xz { outline = rect(width, height, center: [0, height / 2]) }
+  module = extrude(outline_plan, thick, down: true)
+
+  // The opening in the metal frame, sunk a little so the glass reads as glass.
+  sketch view_plan on xz { glass = rect(view_w, view_h, center: [0, frame_flex + view_h / 2]) }
+  glass = cut(view_plan, depth: 0.3)
+  color glass.floor "#2b2a27"
+
+  // rough: a stub of the flex cable. From a photo it is about 39 wide and sits about 3.5 left of the middle, seen from the front.
+  sketch flex_plan on xz(-6) { tail = rect(39, 14, center: [-3.5, -6.5]) }
+  flex = extrude(flex_plan, 0.3)
+  color flex "#b5762a"
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // The back of the module, where the driver board is taped on.
+  frame back_face = place(origin: [0, thick, height / 2], z: [0, 1, 0], x: [1, 0, 0])
+}

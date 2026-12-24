@@ -11,6 +11,19 @@ Every part of the enclosure is arjen's work. This edition changes the cable rout
 
 **Start with the build guide:** [Apple_IIc_LCD_HDMI_Friendly_Build_Guide.pdf](Apple_IIc_LCD_HDMI_Friendly_Build_Guide.pdf)
 
+## Preview: Deep Housing Edition (not yet test printed)
+
+A reworked set of parts is in [`deep-housing-edition/`](deep-housing-edition/). It has not been test printed, so the proven files remain the ones described below.
+
+- Housing 26 mm deep inside, so a 16 mm tall driver board fits with no spacer frame
+- Hinge raised 8 mm so the deeper housing still folds flat, with M4 x 60 hinge screws
+- Four matching M3 x 8 back lid screws into M3 inserts
+- Back lid tabs with pegs and standoffs for the kit's five-button board
+- Cable runway with the floor built into the base and a one-piece cover held by two screws
+- Bezels for the 8 inch 4:3 kit and for an 8 inch 16:9 panel. Every other part is shared between the two.
+
+See [`deep-housing-edition/README.md`](deep-housing-edition/README.md) for the print list, hardware and the sizes that are still guesses. Its parts do not mix with the rev 57 base or the rev 59 runway cover and floor.
+
 ## What changed
 
 | Part | File | Change |
@@ -41,6 +54,7 @@ The runway cover and floor are now rev 59. The display base is unchanged at rev 
 
 - `modified-by-Jon-Milano/` : the eight modified or new parts
 - `original-by-arjen-cnx/` : arjen's nine original STLs, unchanged. The bezel always comes from here. `cable-hook`, `usb-c-dual-holder` and `base-cover` belong to arjen's original base and are not used with the modified base.
+- `deep-housing-edition/` : the preview parts described above, with STL, STEP, 3MF plates and model source. Not yet test printed.
 
 ## Before you build
 

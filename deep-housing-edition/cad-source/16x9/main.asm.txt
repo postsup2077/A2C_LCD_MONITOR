@@ -1,0 +1,51 @@
+partdown 2
+assembly "Apple IIc LCD monitor for 8 inch 16:9 panel" {
+  use base = part("base.part")
+  use bezel = part("bezel.part")
+  use panel = part("panel.part")
+  use board = part("board.part")
+  use lid = part("lid.part")
+  use side_left = part("side_panel.part")
+  use side_right = part("side_panel.part", mirror: yz)
+  use knob_left = part("knob.part")
+  use knob_right = part("knob.part")
+  use screw_left = part("hinge_screw.part")
+  use screw_right = part("hinge_screw.part")
+  use washer_left = part("washer.part")
+  use washer_right = part("washer.part")
+  use buttons = part("button_board.part")
+  use runway_cover = part("runway_cover.part")
+  use runway_screw_left = part("runway_screw.part")
+  use runway_screw_right = part("runway_screw.part")
+
+  joint base_place = fixed(world, base.foot, same_way: true)
+  // 0 is upright and 90 is folded flat on the base.
+  joint tilt = revolute(base.hinge, bezel.hinge, same_way: true, limit: -10..90 deg, at: 15 deg)
+  joint panel_place = fixed(bezel.panel_seat, panel.seat, same_way: true)
+  // The board is taped to the panel's back with 1 of foam tape.
+  joint board_place = fixed(panel.back_face, board.foot, same_way: true, offset_a: place(origin: [0, 0, 1], z: [0, 0, 1]))
+  joint lid_place = fixed(bezel.lid_seat, lid.seat, same_way: true)
+  joint side_left_place = fixed(base.mount, side_left.mount, same_way: true)
+  joint side_right_place = fixed(base.mount_right, side_right.mount, same_way: true)
+  joint knob_left_place = fixed(side_left.knob_seat, knob_left.seat, same_way: true)
+  joint knob_right_place = fixed(side_right.knob_seat, knob_right.seat, same_way: true)
+  joint screw_left_place = fixed(knob_left.head_seat, screw_left.under_head, same_way: true)
+  joint screw_right_place = fixed(knob_right.head_seat, screw_right.under_head, same_way: true)
+  joint washer_left_place = fixed(base.washer_left, washer_left.face, same_way: true)
+  joint washer_right_place = fixed(base.washer_right, washer_right.face, same_way: true)
+  joint buttons_place = fixed(lid.button_seat, buttons.face, same_way: true)
+  // The cover is drawn in the base's own axes.
+  joint runway_cover_place = fixed(base.foot, runway_cover.foot, same_way: true)
+  joint runway_screw_left_place = fixed(runway_cover.screw_left, runway_screw_left.under_head, same_way: true)
+  joint runway_screw_right_place = fixed(runway_cover.screw_right, runway_screw_right.under_head, same_way: true)
+
+  // The two runway screws cut their own thread in the base.
+  fit runway_thread_left = threaded(runway_screw_left, base)
+  fit runway_thread_right = threaded(runway_screw_right, base)
+
+  check clearance(panel, bezel) >= 0.25
+  check clearance(board, lid) >= 1
+  check clearance(buttons, board) >= 5
+  check clearance(buttons, panel) >= 3
+  check no_collisions()
+}

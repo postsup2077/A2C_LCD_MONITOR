@@ -1,0 +1,106 @@
+partdown 2
+part "Display bezel, 16:9, deep" {
+  material "PLA"
+  color "#d9d3c1"
+  made by print(walls: 2, infill: 15)
+  or made by print, material "PETG"
+
+  use panel = part("panel.part")
+
+  // why: 3.75 is the stock window's height, so the picture sits where the 4:3 one does. The lower lid posts move down to make room for the panel's bottom edge.
+  param win_mid: length = 3.75 in -4..8 "Window center, above the middle"
+  param margin: length = 1 in 0..2 "Window margin round the picture"
+  // why: 26 holds 1 of tape, the 6.42 panel, 1 of tape and the 16 tall driver board, with about 1.6 to spare. Stock is 18.
+  param depth: length = 26 in 18..32 "Inside depth, face to lid"
+  param edge_gap: length = 0.3 in 0.1..1 "Gap at the locating tabs"
+  param tab_h: length = 4 in 2..6 "Locating tab height"
+  param tape: length = 1 in 0..2 "Foam tape thickness"
+  // why: 93.59 and 76.09 are the stock upper posts. The lower pair sits 0.9 below the panel's bottom edge.
+  param post_x: length = 93.59 "Lid posts, from center"
+  param post_top_z: length = 76.09 "Upper lid posts, height"
+  param post_low_z: length = -61 "Lower lid posts, height"
+  param post_d: length = 7 in 6..8 "Lid post diameter"
+  // why: 4.5 is the stock hole for his M3 heat-set inserts.
+  param insert_d: length = 4.5 in 3.8..5.2 "Hole for the M3 insert"
+  param insert_depth: length = 12 in 6..16 "Depth of the insert hole"
+  // why: the post stops this far under the lid, so an M3 x 8 through the 2.5 lid has about 5 in the insert.
+  param post_gap: length = 0.3 in 0..1 "Post top to lid"
+
+  let win_w = panel.active_w + 2 * margin
+  let win_h = panel.active_h + 2 * margin
+  let panel_bottom = win_mid - panel.active_h / 2 - panel.active_bottom
+  let panel_top = panel_bottom + panel.height
+  let post_h = depth - post_gap
+  let wall_top = 18
+  let post_spots = [[post_x, post_top_z], [post_x, post_low_z]]
+
+  // The stock bezel, stood upright: screen top is +Z, the front faces -Y, width runs along X.
+  body = import("stock_bezel_31ae60.step", origin: place(origin: [0, 0, 0], z: [-1, 0, 0], x: [0, 0, -1]))
+
+  // Closes the stock 4:3 window, rounded edge and all.
+  sketch plug_plan on xz { plug = rect(170, 130, center: [0, 3.75]) }
+  plug = extrude(plug_plan, 2.5)
+
+  // The stock mid-height bosses stand where the wider panel's side edges go.
+  sketch boss_plan on xz {
+    right_bosses = rect(6.2, 6, center: [94.1, -26.5]) + rect(6.2, 6, center: [94.1, 14.5])
+    both_sides = right_bosses + mirror(right_bosses, across: y)
+  }
+  clear_bosses = cut(boss_plan, depth: 4.8)
+
+  // The stock lower lid posts stand on the panel's bottom corners, so they come out.
+  sketch old_post_plan on xz {
+    right_post = rect(5.8, 6.6, center: [94.6, -54.3])
+    both_posts = right_post + mirror(right_post, across: y)
+  }
+  clear_old_posts = cut(old_post_plan, depth: 15.6)
+
+  // The 16:9 window: the picture plus the margin.
+  sketch window_plan on xz(2.5) { opening = rect(win_w, win_h, center: [0, win_mid]) }
+  window = cut(window_plan, depth: 2.5)
+  // Same 2 mm rounded front edge as the stock window.
+  window_edge = fillet(edges(window.walls, plug.end), 2)
+
+  // Low tabs that locate the panel's top and bottom edges, clear of the flex cable in the middle.
+  sketch tab_plan on xz {
+    right_tabs = rect(15, 3.5, center: [47.5, panel_bottom - edge_gap - 1.75]) + rect(15, 3.5, center: [47.5, panel_top + edge_gap + 1.75])
+    all_tabs = right_tabs + mirror(right_tabs, across: y)
+  }
+  tabs = extrude(tab_plan, tab_h, down: true)
+
+  // The walls carried up to the new depth, on the lid's footprint. The hinge-side rail joins the barrel, with a gap in the middle for cables.
+  sketch deep_plan on xz(0.5 - wall_top) {
+    outer = rect(200, 154.8, center: [0, 5.1], corner: 5) + rect(200, 20, center: [0, -62.3])
+    inner = rect(195, 150, center: [0, 5], corner: 2.5) + rect(195, 20, center: [0, -60])
+    walls = outer - inner + rect(140, 7.3, center: [0, -73.65]) - rect(60, 12, center: [0, -73])
+  }
+  deep_walls = extrude(deep_plan, depth - wall_top + 0.5, down: true)
+
+  // Four matching lid posts, joined to the side walls, for M3 heat-set inserts.
+  sketch post_plan on xz(0.5) {
+    right_posts = repeat(circle(d: post_d) + rect(2.6, post_d - 1, center: [2.78, 0]), at: post_spots)
+    // The upper pair also joins the top wall, which is only 0.4 away.
+    top_web = rect(post_d - 1, 2.6, center: [post_x, post_top_z + 2.78]) + rect(2.4, 2.4, center: [post_x + 3, post_top_z + 3])
+    all_posts = right_posts + top_web + mirror(right_posts + top_web, across: y)
+  }
+  posts = extrude(post_plan, post_h + 0.5, down: true)
+  sketch insert_plan on xz(insert_depth - post_h) {
+    right_holes = repeat(circle(d: insert_d), at: post_spots)
+    all_holes = right_holes + mirror(right_holes, across: y)
+  }
+  insert_holes = cut(insert_plan, depth: insert_depth)
+
+  // The stock print pin at the top center would stand in the lid's lip, so it is trimmed to stop under it.
+  sketch pin_plan on xz(3 - depth) { top = rect(6, 5.8, center: [0, 76.9]) }
+  pin_trim = cut(pin_plan, depth: 6)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // why: 17.95 and -82.49 are the middle of the stock barrel's bore. The screen tilts back about -X.
+  frame hinge = place(origin: [0, 17.95, -82.49], z: [-1, 0, 0], x: [0, 0, 1])
+  // Prints with the front face on the bed.
+  frame print_bed = place(plug.end, at: [0, -70])
+  // Where the panel's front glass sits: on the foam tape, bottom edge at panel_bottom.
+  frame panel_seat = place(origin: [0, tape, panel_bottom], z: [0, 0, 1], x: [1, 0, 0])
+  // Where the lid's inside face sits. The lid's top edge is flush with the bezel's.
+  frame lid_seat = place(origin: [0, depth, 5.1], z: [0, 0, 1], x: [1, 0, 0])
+}

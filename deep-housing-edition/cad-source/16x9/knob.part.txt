@@ -1,0 +1,12 @@
+partdown 2
+part "Tension knob, M4, rev 42" {
+  material "PLA"
+  color "#d9d3c1"
+  made by print
+
+  // His rev 42 knob, unchanged: 4.5 bore, with the screw head seated 14 from the flat end.
+  body = import("stock_knob.stl", origin: place(origin: [0, 0, 0], z: [0, 1, 0], x: [1, 0, 0]))
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame head_seat = place(origin: [0, 0, 14], z: [0, 0, 1], x: [1, 0, 0])
+}

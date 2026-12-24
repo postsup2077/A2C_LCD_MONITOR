@@ -1,0 +1,17 @@
+partdown 2
+part "Runway cover screw" {
+  bought
+  designation "ISO 4762 M3 x {length} socket head cap screw"
+  material "304 stainless"
+  color "#9aa0a6"
+
+  param length: length = 8 in 6..10 "Length under the head"
+
+  // The head, sitting on z = 0, and the shank below it.
+  sketch head_plan on xy { head = circle(d: 5.5) }
+  head = extrude(head_plan, 3)
+  sketch shank_plan on xy { shank = circle(d: 3) }
+  shank = extrude(shank_plan, length, down: true)
+
+  frame under_head = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

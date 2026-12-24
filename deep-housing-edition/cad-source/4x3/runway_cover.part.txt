@@ -1,0 +1,55 @@
+partdown 2
+part "Cable runway cover, screwed" {
+  material "PLA"
+  color "#d9d3c1"
+  made by print(walls: 3, infill: 40)
+  or made by print, material "PETG"
+
+  use base = part("base.part")
+
+  // why: printed parts slide with 0.2 a side and jam with 0.1. The rails are 86 long, so they get a little more.
+  param gap: length = 0.25 in 0.15..0.4 "Sliding gap to the base's lips"
+  param bar_thick: length = 3 in 2.5..3.5 "Screw bar thickness"
+  // why: 3.4 clears an M3 screw, as on the back lid.
+  param screw_d: length = 3.4 in 3..4 "Screw holes"
+
+  let half_w = base.runway_w / 2
+  // The underside of the skin is the cables' ceiling.
+  let ceiling = base.runway_floor + base.runway_depth
+  let ledge = base.runway_ledge
+  let lip = base.runway_lip - gap
+  let land_z = 6 - base.runway_land
+  let foot_half = base.runway_lip + (land_z - ledge) - gap
+  let back = base.runway_back
+  // why: the bars seat on the notch's wall before the front end meets its stop, so the screws pull the cover up tight.
+  let front = -14.6 + 0.4
+
+  // One piece, drawn in the base's own axes: a skin over the cables with a solid rail down each side. The rails sit on the base's ledges under its leaning lips, so the cover can't lift anywhere along its length.
+  // why: the top edges are bevelled 0.4 because that face prints on the bed, where the first layer spreads.
+  sketch section on xz(-back - 0.6) {
+    outline = polygon([
+      [-lip + 0.4, 6], [lip - 0.4, 6], [lip, 5.6], [lip, land_z], [foot_half, ledge],
+      [half_w, ledge], [half_w, ceiling], [-half_w, ceiling], [-half_w, ledge],
+      [-foot_half, ledge], [-lip, land_z], [-lip, 5.6]])
+  }
+  body = extrude(section, back + 0.6 - front)
+
+  // A bar across the back end of each rail takes a screw. It fills the notch in the base's back edge beside the cable opening.
+  sketch bar_plan on xy {
+    right_bar = rect(base.runway_notch - 0.3 - half_w, bar_thick, center: [(base.runway_notch - 0.3 + half_w) / 2, back + bar_thick / 2])
+    both_bars = right_bar + mirror(right_bar, across: y)
+  }
+  bars = extrude(bar_plan, 6)
+  sketch screw_plan on xz(-back) {
+    right_screw = circle(d: screw_d, center: [base.runway_screw_x, 3])
+    both_screws = right_screw + mirror(right_screw, across: y)
+  }
+  screw_holes = cut(screw_plan)
+
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // Where each screw's head sits, on the back of its bar.
+  frame screw_right = place(origin: [base.runway_screw_x, back + bar_thick, 3], z: [0, 1, 0], x: [1, 0, 0])
+  frame screw_left = place(origin: [-base.runway_screw_x, back + bar_thick, 3], z: [0, 1, 0], x: [1, 0, 0])
+  // Prints top face down, with no supports.
+  frame print_bed = place(origin: [0, 0, 6], z: [0, 0, 1], x: [1, 0, 0])
+}

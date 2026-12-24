@@ -1,0 +1,18 @@
+partdown 2
+part "Hinge screw" {
+  bought
+  designation "ISO 4762 M4 x {length} socket head cap screw"
+  material "304 stainless"
+  color "#9aa0a6"
+
+  param length: length = 60 in 40..70 "Length under the head"
+
+  // The head, sitting on z = 0, and the shank below it.
+  // why: drawn 3.6, so it reads as clear of the 4 mm bores and of the knob's bore, a hexagon 3.9 across its flats with a slit that comes within 1.87 of the middle. The real M4 thread bites into that bore, which is how the knob turns the screw.
+  sketch head_plan on xy { head = circle(d: 7) }
+  head = extrude(head_plan, 4)
+  sketch shank_plan on xy { shank = circle(d: 3.6) }
+  shank = extrude(shank_plan, length, down: true)
+
+  frame under_head = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

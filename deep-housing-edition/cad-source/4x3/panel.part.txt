@@ -1,0 +1,33 @@
+partdown 2
+part "8 inch 4:3 LCD panel" {
+  bought
+  designation "8 inch 4:3 IPS panel, 1024 x 768, from the generic kit"
+  mass 180 g
+  color "#c9ccd1"
+
+  // rough: nothing on this panel was measured. 183 by 141 is what the stock bezel's ledges are spaced for, with half a millimetre to spare each way, and the thickness is a guess.
+  param width: length = 183 "Panel width"
+  param height: length = 141 "Panel height"
+  param thick: length = 3.5 in 2..8 "Panel thickness"
+  // rough: the picture is taken as the stock window less 1 a side.
+  param active_w: length = 162 "Picture width"
+  param active_h: length = 121.5 "Picture height"
+  // why: the stock window sits a quarter millimetre below the middle of the stock pocket.
+  param active_drop: length = 0.25 "Picture center, below the panel's middle"
+
+  let view_w = active_w + 2
+  let view_h = active_h + 2
+
+  // The module, front glass on y = 0, bottom edge on z = 0. The corners are eased because the stock corner posts stand in the pocket's corners.
+  sketch outline_plan on xz { outline = polygon([[-width / 2, 0], [width / 2, 0], [width / 2, height], [-width / 2, height]], corner: 1.5) }
+  module = extrude(outline_plan, thick, down: true)
+
+  // The viewing area, sunk a little so the glass reads as glass.
+  sketch view_plan on xz { glass = rect(view_w, view_h, center: [0, height / 2 - active_drop]) }
+  glass = cut(view_plan, depth: 0.3)
+  color glass.floor "#2b2a27"
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // The back of the module, where the driver board is taped on.
+  frame back_face = place(origin: [0, thick, height / 2], z: [0, 1, 0], x: [1, 0, 0])
+}

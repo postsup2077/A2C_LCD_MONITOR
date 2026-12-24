@@ -1,0 +1,18 @@
+partdown 2
+part "Driver board" {
+  bought
+  designation "HDMI VGA AV driver board for the 50 pin TTL panel"
+  mass 60 g
+  color "#2a4f9c"
+
+  // why: 16 is the height he measured over the tallest connector. It sets how deep the housing has to be.
+  param tall: length = 16 "Height over the tallest part"
+  // rough: the board's outline was not measured. This block only stands for its height.
+  param board_w: length = 100 "Board width"
+  param board_h: length = 70 "Board height"
+
+  sketch board_plan on xy { outline = rect(board_w, board_h) }
+  block = extrude(board_plan, tall)
+
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
